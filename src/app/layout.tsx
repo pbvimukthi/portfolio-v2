@@ -28,7 +28,7 @@ const CinematicCore = dynamic(
 );
 
 export const metadata: Metadata = {
-  title: `${portfolioData.personal.fullName} — ${portfolioData.personal.role}`,
+  title: `${portfolioData.personal.fullName} `,
   description: `${portfolioData.personal.role}. ${portfolioData.personal.bioShort}`,
   keywords: [
     portfolioData.personal.fullName,
