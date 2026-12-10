@@ -7,6 +7,9 @@ node_modules/
 out/
 build/
 
+# Firebase Hosting cache
+.firebase/
+
 # Environment variables and secrets
 .env
 .env.*
