@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -21,42 +20,45 @@ export default function Home() {
 
   return (
     <>
-      {/* Floating Glass Navigation */}
+      {/* Top-Level Navigation Landmark */}
       <FloatingNavbar
         items={portfolioData.navigation}
         monogram={portfolioData.personal.monogram}
         hideNavbar={!!selectedProject}
       />
 
-      {/* 00. Hero Section with Apple iPhone Lock Screen Depth Effect */}
-      <AppleDepthHero data={portfolioData.personal} />
+      {/* Primary Document Content Landmark */}
+      <main id="main-content" tabIndex={-1} className="focus:outline-none">
+        {/* 00. Hero Section with Depth Portrait & Live 3D Topology Backdrop */}
+        <AppleDepthHero data={portfolioData.personal} />
 
-      {/* 01. About Me Section — Editorial Philosophy & Background */}
-      <AboutSection
-        data={portfolioData.about}
-        personal={portfolioData.personal}
-      />
+        {/* 01. About Me Section */}
+        <AboutSection
+          data={portfolioData.about}
+          personal={portfolioData.personal}
+        />
 
-      {/* 02. Interactive Skills & Capabilities Exhibition */}
-      <SkillsSection data={portfolioData.skills} />
+        {/* 02. Skills & Areas of Interest */}
+        <SkillsSection data={portfolioData.skills} />
 
-      {/* 03. Selected Works & Project Detail Experience */}
-      <ProjectsSection
-        data={portfolioData.projects}
-        selectedProject={selectedProject}
-        setSelectedProject={setSelectedProject}
-      />
+        {/* 03. Projects & Volunteering Contributions */}
+        <ProjectsSection
+          data={portfolioData.projects}
+          selectedProject={selectedProject}
+          setSelectedProject={setSelectedProject}
+        />
 
-      {/* 04. Milestones, Education & Journey Chronology */}
-      <JourneySection data={portfolioData.journey} />
+        {/* 04. Education & Journey Chronology */}
+        <JourneySection data={portfolioData.journey} />
 
-      {/* 05. Final Cinematic Destination & Contact Hub */}
-      <ContactSection
-        data={portfolioData.contact}
-        personal={portfolioData.personal}
-      />
+        {/* 05. Contact Hub */}
+        <ContactSection
+          data={portfolioData.contact}
+          personal={portfolioData.personal}
+        />
+      </main>
 
-      {/* 06. Minimalist Premium Footer */}
+      {/* Top-Level Footer Landmark */}
       <Footer personal={portfolioData.personal} />
     </>
   );

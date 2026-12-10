@@ -8,6 +8,8 @@
   --accent-cyan: #5eead4;
   --accent-blue: #38bdf8;
   --accent-violet: #a78bfa;
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
 }
 
 * {
@@ -15,24 +17,49 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background-color: var(--bg-color);
   color: #f1f5f9;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scrollbar-gutter: stable;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   background-color: var(--bg-color);
   color: #f1f5f9;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
   min-height: 100vh;
 }
 
-/* Custom minimal scrollbar */
+/* Accessible skip link utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Global accessible focus ring fallback */
+:where(a[href], button, input, textarea, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+/* Minimal dark scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -42,81 +69,145 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(94, 234, 212, 0.38);
 }
 
 /* Custom text selection */
 ::selection {
-  background: rgba(94, 234, 212, 0.25);
+  background: rgba(94, 234, 212, 0.24);
   color: #ffffff;
 }
 
-/* Glassmorphism helpers */
-.glass-panel {
-  background: rgba(15, 17, 21, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.glass-panel-hover {
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.glass-panel-hover:hover {
-  background: rgba(23, 25, 32, 0.8);
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.6);
-}
-
-/* Ambient background noise */
+/* Subtle ambient film grain */
 .ambient-noise {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Subtle gradient mesh background */
-.cinematic-grid {
-  background-size: 60px 60px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+/* Reset user-agent popover styles when TargetCursor promotes to top layer */
+.cursor-top-layer[popover] {
+  background: transparent;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-/* Mask helpers */
-.mask-radial {
-  mask-image: radial-gradient(circle at center, black 50%, transparent 100%);
-  -webkit-mask-image: radial-gradient(circle at center, black 50%, transparent 100%);
+.cursor-top-layer[popover]::backdrop {
+  background: transparent;
+  pointer-events: none;
 }
 
-.mask-bottom-fade {
-  mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+/* ===================================================================== */
+/* SEAMLESS PURE-CSS MARQUEE TICKER (RESPECTS REDUCED MOTION)            */
+/* ===================================================================== */
+
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
-/* Apple depth hero typography stroke/fill effects */
-.depth-text-fill {
-  color: #ffffff;
-  text-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marquee-scroll 34s linear infinite;
+  }
+
+  .marquee-shell:hover .marquee-track,
+  .marquee-shell:focus-within .marquee-track,
+  .marquee-track[data-paused="true"] {
+    animation-play-state: paused;
+  }
+}
+
+/* ===================================================================== */
+/* NATIVE MODAL <dialog> TOP-LAYER & SCROLL CONTAINMENT                  */
+/* ===================================================================== */
+
+dialog.portfolio-modal {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: auto;
+  max-width: min(56rem, calc(100vw - 2rem));
+  max-height: min(90dvh, 880px);
+  width: 100%;
+  color: inherit;
+  overflow: visible;
+}
+
+dialog.portfolio-modal:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.portfolio-modal::backdrop {
+  background: rgba(4, 5, 8, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.portfolio-modal {
+    opacity: 0;
+    transform: translateY(16px) scale(0.975);
+    transition:
+      opacity 260ms var(--ease-editorial),
+      transform 280ms var(--ease-editorial),
+      overlay 260ms allow-discrete,
+      display 260ms allow-discrete;
+  }
+
+  dialog.portfolio-modal[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  dialog.portfolio-modal::backdrop {
+    opacity: 0;
+    transition:
+      opacity 260ms var(--ease-editorial),
+      overlay 260ms allow-discrete,
+      display 260ms allow-discrete;
+  }
+
+  dialog.portfolio-modal[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.portfolio-modal[open] {
+      opacity: 0;
+      transform: translateY(16px) scale(0.975);
+    }
+
+    dialog.portfolio-modal[open]::backdrop {
+      opacity: 0;
+    }
   }
 }

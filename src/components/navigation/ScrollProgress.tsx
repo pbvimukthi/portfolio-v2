@@ -1,33 +1,24 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
+import { motion, useScroll, useSpring } from "framer-motion";
 
 export const ScrollProgress: React.FC = () => {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const updateScrollProgress = () => {
-      const scrollY = window.scrollY || document.documentElement.scrollTop;
-      const totalHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const currentProgress = totalHeight > 0 ? (scrollY / totalHeight) * 100 : 0;
-      setProgress(Math.min(100, Math.max(0, currentProgress)));
-    };
-
-    window.addEventListener("scroll", updateScrollProgress, { passive: true });
-    updateScrollProgress();
-
-    return () => window.removeEventListener("scroll", updateScrollProgress);
-  }, []);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 260,
+    damping: 34,
+    restDelta: 0.001,
+  });
 
   return (
     <div
       className="fixed top-0 left-0 right-0 h-[2px] z-50 pointer-events-none"
       aria-hidden="true"
     >
-      <div
-        className="h-full bg-gradient-to-r from-accent via-accent-blue to-accent-violet transition-all duration-75 ease-out shadow-[0_0_12px_rgba(94,234,212,0.8)]"
-        style={{ width: `${progress}%` }}
+      <motion.div
+        style={{ scaleX }}
+        className="h-full w-full origin-left bg-gradient-to-r from-accent via-accent-blue to-accent-violet shadow-[0_0_12px_rgba(94,234,212,0.7)]"
       />
     </div>
   );

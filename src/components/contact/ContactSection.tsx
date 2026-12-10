@@ -1,8 +1,7 @@
-
 "use client";
 
-import React, { useState, useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import React, { useId, useState } from "react";
+import { motion } from "framer-motion";
 import {
   Copy,
   Check,
@@ -13,23 +12,34 @@ import {
   Facebook,
   Instagram,
   Send,
-  Sparkles,
   ArrowUpRight,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { PortfolioData } from "@/types/portfolio";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { InteractiveButton } from "@/components/ui/InteractiveButton";
+import { EASE_EDITORIAL, REVEAL_VIEWPORT } from "@/lib/motion";
+import { dispatchScenePulse } from "@/lib/utils";
 
 interface ContactSectionProps {
   data: PortfolioData["contact"];
-  personal: PortfolioData["personal"];
+  personal?: PortfolioData["personal"];
 }
 
-export const ContactSection: React.FC<ContactSectionProps> = ({
-  data,
-  personal,
-}) => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
+const SOCIAL_ICONS: Record<string, React.ElementType> = {
+  github: Github,
+  linkedin: Linkedin,
+  twitter: Twitter,
+  facebook: Facebook,
+  instagram: Instagram,
+  email: Mail,
+  mail: Mail,
+};
+
+export const ContactSection: React.FC<ContactSectionProps> = ({ data }) => {
+  const nameId = useId();
+  const emailId = useId();
+  const messageId = useId();
 
   const [copied, setCopied] = useState(false);
   const [formState, setFormState] = useState({
@@ -37,233 +47,303 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
     email: "",
     message: "",
   });
-  const [formStatus, setFormStatus] = useState<"idle" | "sent">("idle");
+  const [formStatus, setFormStatus] = useState<"idle" | "drafted">("idle");
 
-  const handleCopyEmail = (e: React.MouseEvent) => {
-    navigator.clipboard.writeText(data.email);
+  const handleCopyEmail = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    try {
+      await navigator.clipboard.writeText(data.email);
+    } catch {
+      // Fallback copy for restricted clipboard permissions
+      const tempInput = document.createElement("input");
+      tempInput.value = data.email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+    }
+
     setCopied(true);
 
-    // Confetti celebration burst
     const rect = e.currentTarget.getBoundingClientRect();
     const x = (rect.left + rect.width / 2) / window.innerWidth;
     const y = (rect.top + rect.height / 2) / window.innerHeight;
 
-    confetti({
-      particleCount: 45,
-      spread: 60,
-      origin: { x, y },
-      colors: ["#5eead4", "#38bdf8", "#a78bfa", "#ffffff"],
-    });
+    dispatchScenePulse({ x, y, intensity: 1.25 });
 
-    setTimeout(() => setCopied(false), 2500);
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (!reducedMotion) {
+      confetti({
+        particleCount: 38,
+        spread: 56,
+        origin: { x, y },
+        colors: ["#5eead4", "#38bdf8", "#a78bfa", "#ffffff"],
+      });
+    }
+
+    window.setTimeout(() => setCopied(false), 2400);
   };
 
-  const handleSubmitForm = (e: React.FormEvent) => {
+  const handleSubmitForm = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formState.email || !formState.message) return;
+    if (!formState.name.trim() || !formState.email.trim() || !formState.message.trim()) {
+      return;
+    }
 
-    // Simulate clean submission feedback
-    setFormStatus("sent");
-    setTimeout(() => {
+    const subject = encodeURIComponent(
+      `Portfolio Inquiry from ${formState.name.trim()}`
+    );
+    const body = encodeURIComponent(
+      `Name: ${formState.name.trim()}\nReply-To: ${formState.email.trim()}\n\n${formState.message.trim()}`
+    );
+
+    dispatchScenePulse({ x: 0.72, y: 0.6, intensity: 1.0 });
+    window.location.href = `mailto:${data.email}?subject=${subject}&body=${body}`;
+
+    setFormStatus("drafted");
+    window.setTimeout(() => {
       setFormState({ name: "", email: "", message: "" });
       setFormStatus("idle");
-    }, 4000);
-  };
-
-  // Social media icon mapping
-  const socialIcons: Record<string, React.ElementType> = {
-    github: Github,
-    linkedin: Linkedin,
-    twitter: Twitter,
-    facebook: Facebook,
-    instagram: Instagram,
-    mail: Mail,
+    }, 4500);
   };
 
   return (
     <section
       id="contact"
-      ref={sectionRef}
-      className="relative w-full py-20 sm:py-22 px-6 sm:px-12 md:px-16 max-w-7xl mx-auto z-20"
+      className="relative w-full py-20 sm:py-28 px-6 sm:px-10 md:px-16 max-w-7xl mx-auto z-20"
     >
-      {/* Editorial Section Label */}
+      {/* Editorial Section Marker */}
       <div className="flex items-center gap-3 mb-6">
         <span className="font-mono text-xs uppercase tracking-ultra text-accent">
-          #05 // DESTINATION & CONTACT
+          #05 // DESTINATION &amp; CONTACT
         </span>
-        <div className="h-[1px] w-16 bg-accent/40" />
+        <div className="h-px w-16 bg-accent/40" aria-hidden="true" />
       </div>
 
-      {/* Main Container */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-        {/* Left Column: Big Invitation & Direct Email Copy */}
+      {/* Main Split Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        {/* Left Column: Headline, Direct Email & Social Hub (7 cols) */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.72, ease: EASE_EDITORIAL }}
           className="lg:col-span-7 flex flex-col gap-8"
         >
           <div>
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.08] mb-4">
+            <h2 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight text-white leading-[1.08] mb-4">
               {data.headline}
             </h2>
-            <p className="text-base sm:text-lg text-slate-400 font-light max-w-xl leading-relaxed">
+            <p className="text-base sm:text-lg text-slate-400 font-normal max-w-xl leading-relaxed">
               {data.subheadline}
             </p>
           </div>
 
-          {/* Large Copy Email Card */}
-          <div className="p-6 sm:p-8 rounded-3xl bg-charcoal-800/80 border border-white/10 backdrop-blur-xl relative overflow-hidden group shadow-2xl">
-            <div className="absolute top-0 right-0 w-48 h-48 bg-accent/10 rounded-full blur-3xl pointer-events-none group-hover:bg-accent/20 transition-colors" />
-
-            <span className="font-mono text-xs uppercase tracking-widest text-slate-400 block mb-2">
-              DIRECT INBOX
+          {/* Direct Email Copy Card */}
+          <SpotlightCard tone="cyan" className="p-6 sm:p-7">
+            <span className="font-mono text-[11px] uppercase tracking-widest text-slate-400 block mb-2.5">
+              Direct Inbox
             </span>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <a
                 href={`mailto:${data.email}`}
-                className="text-lg sm:text-2xl font-bold font-mono text-white hover:text-accent transition-colors break-all"
+                data-cursor="action"
+                className="text-sm sm:text-lg xl:text-xl font-semibold font-mono text-white hover:text-accent transition-colors duration-200 break-words min-w-0 rounded-md"
               >
                 {data.email}
               </a>
 
-              <button
+              <InteractiveButton
+                variant={copied ? "primary" : "secondary"}
+                size="md"
                 onClick={handleCopyEmail}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-accent hover:text-black text-slate-200 text-xs font-mono uppercase tracking-wider border border-white/15 transition-all duration-300 shadow-sm flex-shrink-0"
+                cursorMode="copy"
+                className="flex-shrink-0"
               >
                 {copied ? (
                   <>
-                    <Check className="w-4 h-4 text-emerald-400 group-hover:text-black" />
-                    <span>Copied!</span>
+                    <Check className="w-4 h-4" aria-hidden="true" />
+                    <span>Copied</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-4 h-4" />
+                    <Copy
+                      className="w-4 h-4 text-accent"
+                      aria-hidden="true"
+                    />
                     <span>Copy Email</span>
                   </>
                 )}
-              </button>
+              </InteractiveButton>
             </div>
-          </div>
+          </SpotlightCard>
 
-          {/* Social Presence Hub */}
+          {/* Digital Presence Links */}
           <div>
-            <span className="font-mono text-xs uppercase tracking-widest text-slate-400 block mb-3">
-              DIGITAL SPACES
-            </span>
+            <h3 className="font-mono text-[11px] uppercase tracking-widest text-slate-400 mb-3.5">
+              Digital Spaces
+            </h3>
 
-            <div className="flex flex-wrap gap-3">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {data.socials.map((social) => {
-                const Icon = socialIcons[social.icon.toLowerCase()] || Mail;
+                const Icon =
+                  SOCIAL_ICONS[social.icon.toLowerCase()] || Mail;
 
                 return (
-                  <a
-                    key={social.platform}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Visit ${social.platform}`}
-                    className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/20 text-slate-300 hover:text-white transition-all duration-200 group text-xs font-mono"
-                  >
-                    <Icon className="w-4 h-4 text-slate-400 group-hover:text-accent transition-colors" />
-                    <span>{social.platform}</span>
-                    <ArrowUpRight className="w-3 h-3 text-slate-500 group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                  </a>
+                  <li key={social.platform}>
+                    <a
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-cursor="external"
+                      aria-label={`Visit ${social.platform} (${social.handle})`}
+                      className="group flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-[#0e1015]/80 hover:bg-[#131720] border border-white/[0.08] hover:border-accent-blue/45 hover:-translate-y-0.5 active:scale-[0.99] transition-[background-color,border-color,transform] duration-[240ms] ease-editorial"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] group-hover:border-accent-blue/35 flex items-center justify-center flex-shrink-0 transition-colors duration-200">
+                          <Icon
+                            className="w-4 h-4 text-slate-300 group-hover:text-accent transition-colors duration-200"
+                            aria-hidden="true"
+                          />
+                        </span>
+                        <div className="min-w-0">
+                          <span className="block font-mono text-xs font-medium text-white">
+                            {social.platform}
+                          </span>
+                          <span className="block text-[11px] text-slate-400 truncate">
+                            {social.handle}
+                          </span>
+                        </div>
+                      </div>
+                      <ArrowUpRight
+                        className="w-4 h-4 text-slate-500 group-hover:text-accent-blue group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-[color,transform] duration-200 flex-shrink-0"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
         </motion.div>
 
-        {/* Right Column: Direct Message Form */}
+        {/* Right Column: Accessible Message Draft Form (5 cols) */}
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REVEAL_VIEWPORT}
+          transition={{ duration: 0.72, delay: 0.12, ease: EASE_EDITORIAL }}
           className="lg:col-span-5"
         >
-          <div className="p-7 sm:p-8 rounded-3xl bg-charcoal-800/60 border border-white/[0.08] backdrop-blur-xl relative">
-            <h3 className="text-xl font-bold text-white tracking-tight mb-1 font-mono">
-              SEND A TRANSMISSION
+          <SpotlightCard tone="blue" className="p-6 sm:p-7">
+            <h3 className="text-lg font-bold text-white tracking-tight mb-1 font-mono uppercase">
+              Send a Message
             </h3>
-
             <p className="text-xs text-slate-400 font-mono mb-6">
-              Drop a quick note directly to my terminal.
+              Opens a pre-filled draft in your mail client addressed to my inbox.
             </p>
 
             <form onSubmit={handleSubmitForm} className="flex flex-col gap-4">
               <div>
-                <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">
+                <label
+                  htmlFor={nameId}
+                  className="block text-[11px] font-mono uppercase tracking-wider text-slate-300 mb-1.5"
+                >
                   Your Name
                 </label>
                 <input
+                  id={nameId}
+                  name="name"
                   type="text"
+                  autoComplete="name"
                   required
-                  placeholder="e.g. Alex Hunter"
+                  placeholder="Your full name"
                   value={formState.name}
                   onChange={(e) =>
                     setFormState({ ...formState, name: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.035] border border-white/[0.11] text-sm text-white placeholder-slate-500 focus:border-accent/70 focus:bg-white/[0.05] transition-colors duration-200"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">
+                <label
+                  htmlFor={emailId}
+                  className="block text-[11px] font-mono uppercase tracking-wider text-slate-300 mb-1.5"
+                >
                   Email Address
                 </label>
                 <input
+                  id={emailId}
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   required
                   placeholder="name@domain.com"
                   value={formState.email}
                   onChange={(e) =>
                     setFormState({ ...formState, email: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.035] border border-white/[0.11] text-sm text-white placeholder-slate-500 focus:border-accent/70 focus:bg-white/[0.05] transition-colors duration-200"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">
+                <label
+                  htmlFor={messageId}
+                  className="block text-[11px] font-mono uppercase tracking-wider text-slate-300 mb-1.5"
+                >
                   Message
                 </label>
                 <textarea
+                  id={messageId}
+                  name="message"
                   rows={4}
                   required
-                  placeholder="Tell me about your concept, project, or question..."
+                  placeholder="Share your idea, opportunity, or question..."
                   value={formState.message}
                   onChange={(e) =>
                     setFormState({ ...formState, message: e.target.value })
                   }
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-colors resize-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.035] border border-white/[0.11] text-sm text-white placeholder-slate-500 focus:border-accent/70 focus:bg-white/[0.05] transition-colors duration-200 resize-none"
                 />
               </div>
 
-              <button
+              <InteractiveButton
                 type="submit"
-                disabled={formStatus === "sent"}
-                className="w-full mt-2 py-3 rounded-xl bg-accent hover:bg-white text-black font-semibold text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                variant="primary"
+                size="lg"
+                disabled={formStatus === "drafted"}
+                className="w-full mt-1"
               >
-                {formStatus === "sent" ? (
+                {formStatus === "drafted" ? (
                   <>
-                    <Check className="w-4 h-4 text-black" />
-                    <span>Transmitted Successfully!</span>
+                    <Check className="w-4 h-4" aria-hidden="true" />
+                    <span>Mail Draft Opened</span>
                   </>
                 ) : (
                   <>
-                    <Send className="w-4 h-4" />
-                    <span>Send Message</span>
+                    <Send
+                      className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                    <span>Compose Email</span>
                   </>
                 )}
-              </button>
+              </InteractiveButton>
 
-              <span className="text-[10px] font-mono text-slate-500 text-center block pt-1">
-                Tip: Direct email at {data.email} is checked daily.
-              </span>
+              <p
+                aria-live="polite"
+                className="text-[11px] font-mono text-slate-500 text-center pt-1"
+              >
+                {formStatus === "drafted"
+                  ? `Draft prepared for ${data.email}.`
+                  : `Direct email: ${data.email}`}
+              </p>
             </form>
-          </div>
+          </SpotlightCard>
         </motion.div>
       </div>
     </section>

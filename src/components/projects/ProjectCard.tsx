@@ -1,11 +1,11 @@
-
 "use client";
 
-import React, { useState, useRef } from "react";
+import React from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { ArrowUpRight, Github, Sparkles } from "lucide-react";
 import { ProjectDetail } from "@/types/portfolio";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { cn, dispatchScenePulse } from "@/lib/utils";
 
 interface ProjectCardProps {
   project: ProjectDetail;
@@ -18,174 +18,159 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   index,
   onSelect,
 }) => {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [rotateX, setRotateX] = useState(0);
-  const [rotateY, setRotateY] = useState(0);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-
-    const rY = ((x - centerX) / centerX) * 6;
-    const rX = -((y - centerY) / centerY) * 6;
-
-    setRotateX(rX);
-    setRotateY(rY);
-  };
-
-  const handleMouseLeave = () => {
-    setRotateX(0);
-    setRotateY(0);
-  };
-
   const isEven = index % 2 === 0;
+  const formattedIndex = String(index + 1).padStart(2, "0");
+
+  const triggerInspect = (e?: React.MouseEvent) => {
+    if (e) {
+      dispatchScenePulse({
+        x: e.clientX / Math.max(window.innerWidth, 1),
+        y: e.clientY / Math.max(window.innerHeight, 1),
+        intensity: 0.75,
+      });
+    }
+    onSelect(project);
+  };
+
+  const handleCardClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("a, button")) return;
+    triggerInspect(e);
+  };
 
   return (
-    <motion.div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      onClick={() => onSelect(project)}
-      style={{
-        transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
-        transition: "transform 0.15s ease-out",
-      }}
-      className="group relative cursor-pointer rounded-3xl bg-charcoal-800/70 border border-white/[0.08] hover:border-white/20 p-6 sm:p-8 md:p-10 backdrop-blur-xl transition-all duration-300 overflow-hidden shadow-2xl"
+    <SpotlightCard
+      as="article"
+      interactive
+      tone="cyan"
+      onClick={handleCardClick}
+      data-cursor="inspect"
+      className="group p-5 sm:p-7 md:p-9 cursor-pointer"
     >
-      <div
-        className={`grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center ${
-          isEven ? "" : "lg:flex-row-reverse"
-        }`}
-      >
-        {/* Project Info Column */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-11 items-center">
+        {/* Project Details Column */}
         <div
-          className={`relative lg:col-span-5 flex flex-col justify-between h-full order-2 ${
+          className={cn(
+            "lg:col-span-5 flex flex-col justify-between h-full order-2",
             isEven ? "lg:order-1" : "lg:order-2"
-          }`}
+          )}
         >
-          {/* Blue Ambient Glow - Hover Only */}
-          <div className="absolute inset-0 pointer-events-none">
-            <div
-              className={`absolute top-1/2 -translate-y-1/2
-                w-80 h-80
-                rounded-full
-                blur-[100px]
-                bg-accent-blue/0
-                group-hover:bg-accent-blue/25
-                transition-all duration-700
-                ${isEven ? "left-[2rem]" : "right-[2rem]"}
-              `}
-            />
-          </div>
-
-          {/* Text Content */}
-          <div className="relative z-10 flex flex-col justify-between h-full">
-            <div>
-              {/* Index & Category */}
-              <div className="flex items-center gap-3 mb-4">
-                <span className="font-mono text-xs text-accent font-bold">
-                  0{index + 1}
-                </span>
-
-                <span className="font-mono text-xs uppercase tracking-wider text-slate-400">
-                  {project.category}
-                </span>
-
-                {project.featured && (
-                  <span className="flex items-center gap-1 font-mono text-[10px] text-amber-300 px-2 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/20">
-                    <Sparkles className="w-2.5 h-2.5" />
-                    FEATURED
-                  </span>
-                )}
-              </div>
-
-              {/* Title & Subtitle */}
-              <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight group-hover:text-accent transition-colors duration-300 mb-2">
-                {project.title}
-              </h3>
-
-              <p className="text-sm font-mono text-slate-400 mb-4">
-                {project.subtitle}
-              </p>
-
-              <p className="text-sm text-slate-300 font-light leading-relaxed mb-6 line-clamp-3">
-                {project.description}
-              </p>
-
-              {/* Tech Tags */}
-              <div className="flex flex-wrap gap-2 mb-8">
-                {project.technologies.slice(0, 4).map((tech) => (
-                  <span
-                    key={tech}
-                    className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] font-mono text-[11px] text-slate-300"
-                  >
-                    {tech}
-                  </span>
-                ))}
-
-                {project.technologies.length > 4 && (
-                  <span className="px-2 py-1 font-mono text-[11px] text-slate-500">
-                    +{project.technologies.length - 4} more
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Interactive Trigger Pill */}
-            <div className="flex items-center gap-4 pt-4 border-t border-white/[0.08]">
-              <span className="flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-slate-300 group-hover:text-white transition-colors">
-                <span>Inspect Project</span>
-
-                <ArrowUpRight className="w-4 h-4 text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          <div>
+            {/* Index, Category, Year & Featured Pill */}
+            <div className="flex flex-wrap items-center gap-2.5 mb-4">
+              <span className="font-mono text-xs text-accent font-semibold">
+                {formattedIndex}
+              </span>
+              <span className="text-white/20" aria-hidden="true">
+                /
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                {project.category}
+              </span>
+              <span className="font-mono text-[11px] text-slate-500">
+                • {project.year}
               </span>
 
-              {project.githubUrl && (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="text-slate-500 hover:text-white transition-colors p-1"
-                  aria-label="GitHub Repository"
-                >
-                  <Github className="w-4 h-4" />
-                </a>
+              {project.featured && (
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-amber-300 px-2 py-0.5 rounded-md bg-amber-400/10 border border-amber-400/25">
+                  <Sparkles className="w-2.5 h-2.5" aria-hidden="true" />
+                  FEATURED
+                </span>
               )}
             </div>
+
+            {/* Title & Subtitle */}
+            <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight group-hover:text-accent transition-colors duration-200 mb-2">
+              {project.title}
+            </h3>
+
+            <p className="text-xs sm:text-sm font-mono text-slate-400 mb-4 leading-relaxed">
+              {project.subtitle}
+            </p>
+
+            <p className="text-sm text-slate-300/90 font-normal leading-relaxed mb-6 line-clamp-3">
+              {project.description}
+            </p>
+
+            {/* Technology / Skill Tags */}
+            <ul
+              className="flex flex-wrap gap-2 mb-7"
+              aria-label={`Technologies and skills for ${project.title}`}
+            >
+              {project.technologies.slice(0, 4).map((tech) => (
+                <li
+                  key={tech}
+                  className="px-2.5 py-1 rounded-lg bg-white/[0.035] border border-white/[0.08] font-mono text-[11px] text-slate-300"
+                >
+                  {tech}
+                </li>
+              ))}
+
+              {project.technologies.length > 4 && (
+                <li className="px-2 py-1 font-mono text-[11px] text-slate-500">
+                  +{project.technologies.length - 4} more
+                </li>
+              )}
+            </ul>
+          </div>
+
+          {/* Semantic Keyboard-Accessible Action Footer */}
+          <div className="flex items-center justify-between gap-4 pt-4 border-t border-white/[0.08]">
+            <button
+              type="button"
+              onClick={(e) => triggerInspect(e)}
+              data-cursor="inspect"
+              className="inline-flex items-center gap-2 py-1 text-xs font-mono uppercase tracking-wider text-slate-200 group-hover:text-white transition-colors duration-200 rounded-lg"
+            >
+              <span>Inspect Project</span>
+              <ArrowUpRight
+                className="w-4 h-4 text-accent transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </button>
+
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="external"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.10] border border-white/[0.08] hover:border-accent-blue/45 text-slate-400 hover:text-white transition-[color,background-color,border-color] duration-200"
+                aria-label={`View ${project.title} on GitHub`}
+              >
+                <Github className="w-4 h-4" aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
 
-        {/* Project Image Showcase Column */}
+        {/* Project Visual Preview Column */}
         <div
-          className={`lg:col-span-7 order-1 ${
+          className={cn(
+            "lg:col-span-7 order-1",
             isEven ? "lg:order-2" : "lg:order-1"
-          }`}
+          )}
         >
-          <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-white/10 bg-charcoal-900 group-hover:border-white/25 transition-all duration-300 shadow-xl">
+          <div className="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-white/[0.10] bg-charcoal-900 group-hover:border-white/[0.22] transition-colors duration-300 shadow-xl">
             <Image
               src={project.coverImage}
-              alt={project.title}
+              alt={`${project.title} preview`}
               fill
-              className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+              sizes="(max-width: 1024px) 100vw, 56vw"
+              className="object-cover object-center transition-transform duration-700 ease-editorial group-hover:scale-[1.035]"
             />
 
-            {/* Subtle Gloss Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900/60 via-transparent to-transparent pointer-events-none z-20" />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#08090b]/55 via-transparent to-transparent pointer-events-none"
+            />
 
-            {/* Quick Metrics Overlay */}
             {project.metrics && project.metrics.length > 0 && (
-              <div className="absolute bottom-4 left-4 right-4 z-30 flex items-center justify-between p-3 rounded-xl bg-black/60 backdrop-blur-md border border-white/10 text-xs font-mono">
+              <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#08090b]/75 backdrop-blur-md border border-white/[0.10] text-xs font-mono">
                 <span className="text-slate-400">
-                  {project.metrics[0].label}:
+                  {project.metrics[0].label}
                 </span>
-
-                <span className="text-accent font-bold">
+                <span className="text-accent font-semibold">
                   {project.metrics[0].value}
                 </span>
               </div>
@@ -193,6 +178,6 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           </div>
         </div>
       </div>
-    </motion.div>
+    </SpotlightCard>
   );
 };

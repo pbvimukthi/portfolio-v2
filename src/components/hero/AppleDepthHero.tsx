@@ -1,11 +1,19 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { ChevronDown, Sparkles } from "lucide-react";
+import React, { useEffect, useRef } from "react";
+import {
+  motion,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import { ArrowDown, Shield } from "lucide-react";
 import { PortfolioData } from "@/types/portfolio";
 import { NameTypography } from "./NameTypography";
 import { ForegroundPortrait } from "./ForegroundPortrait";
+import { EASE_EDITORIAL, SPRING_PARALLAX } from "@/lib/motion";
+import { dispatchScenePulse } from "@/lib/utils";
 
 interface AppleDepthHeroProps {
   data: PortfolioData["personal"];
@@ -13,35 +21,63 @@ interface AppleDepthHeroProps {
 
 export const AppleDepthHero: React.FC<AppleDepthHeroProps> = ({ data }) => {
   const containerRef = useRef<HTMLElement>(null);
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
 
-  // Scroll animations for cinematic transition out of Hero
+  // Zero-re-render pointer parallax driven by MotionValues
+  const rawPointerX = useMotionValue(0);
+  const rawPointerY = useMotionValue(0);
+  const pointerX = useSpring(rawPointerX, SPRING_PARALLAX);
+  const pointerY = useSpring(rawPointerY, SPRING_PARALLAX);
+
+  const bgShiftX = useTransform(pointerX, [-1, 1], [-10, 10]);
+  const bgShiftY = useTransform(pointerY, [-1, 1], [-8, 8]);
+
+  // Subtle exit transition as user scrolls from Hero into About
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"],
   });
 
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.75, 1], [1, 0.4, 0]);
-  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.95]);
-  const contentY = useTransform(scrollYProgress, [0, 1], [0, 120]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.78, 1], [1, 0.45, 0]);
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.965]);
+  const textY = useTransform(scrollYProgress, [0, 1], [0, 90]);
 
-  // Handle subtle mouse parallax
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      // Normalize to -1..1
-      const x = (e.clientX / window.innerWidth) * 2 - 1;
-      const y = (e.clientY / window.innerHeight) * 2 - 1;
-      setMouseOffset({ x, y });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches) return;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      rawPointerX.set((e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1);
+      rawPointerY.set((e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1);
     };
 
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
+    const handlePointerLeave = () => {
+      rawPointerX.set(0);
+      rawPointerY.set(0);
+    };
 
-  const scrollToNext = () => {
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    document.addEventListener("pointerleave", handlePointerLeave);
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      document.removeEventListener("pointerleave", handlePointerLeave);
+    };
+  }, [rawPointerX, rawPointerY]);
+
+  const scrollToNext = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    dispatchScenePulse({
+      x: (rect.left + rect.width / 2) / window.innerWidth,
+      y: (rect.top + rect.height / 2) / window.innerHeight,
+      intensity: 0.9,
+    });
+
     const aboutSection = document.getElementById("about");
     if (aboutSection) {
-      aboutSection.scrollIntoView({ behavior: "smooth" });
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      aboutSection.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
     }
   };
 
@@ -49,46 +85,40 @@ export const AppleDepthHero: React.FC<AppleDepthHeroProps> = ({ data }) => {
     <section
       id="hero"
       ref={containerRef}
-      className="relative w-full h-[100dvh] min-h-[700px] overflow-hidden bg-[#08090b] flex flex-col justify-between"
-      style={{ isolation: "isolate" }}
+      className="relative w-full h-[100dvh] min-h-[640px] max-h-[1120px] overflow-hidden flex flex-col justify-between"
     >
       {/* ================================================================= */}
-      {/* LAYER 1: AMBIENT CINEMATIC BACKGROUND */}
+      {/* LAYER 1: TRANSPARENT EDGE VIGNETTES (LETS 3D TOPOLOGY SHINE THRU) */}
       {/* ================================================================= */}
-      <div
-        className="absolute inset-0 pointer-events-none z-0 overflow-hidden"
-        style={{
-          transform: `translate3d(${mouseOffset.x * 10}px, ${
-            mouseOffset.y * 8
-          }px, 0px)`,
-          transition: "transform 0.2s cubic-bezier(0.2, 0, 0.2, 1)",
-        }}
-      >
-        {/* Subtle radial glow centered behind typography */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70vw] max-w-[900px] h-[70vw] max-h-[900px] bg-gradient-to-tr from-accent-blue/10 via-slate-800/20 to-accent-violet/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+        <motion.div
+          style={{ x: bgShiftX, y: bgShiftY }}
+          className="absolute top-[46%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[68vw] max-w-[820px] h-[54vw] max-h-[620px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(56,189,248,0.09)_0%,rgba(167,139,250,0.05)_48%,transparent_76%)] blur-[96px]"
+        />
 
-        {/* Top subtle vignette */}
-        <div className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-black/80 to-transparent pointer-events-none" />
+        {/* Top atmospheric vignette for navbar legibility */}
+        <div className="absolute top-0 inset-x-0 h-36 bg-gradient-to-b from-[#08090b]/85 via-[#08090b]/35 to-transparent" />
 
-        {/* Bottom fade into the About section */}
-        <div className="absolute bottom-0 inset-x-0 h-48 bg-gradient-to-t from-[#08090b] via-[#08090b]/80 to-transparent pointer-events-none z-30" />
+        {/* Bottom seamless blend into About section */}
+        <div className="absolute bottom-0 inset-x-0 h-44 bg-gradient-to-t from-[#08090b] via-[#08090b]/75 to-transparent z-30" />
       </div>
 
       {/* ================================================================= */}
-      {/* LAYER 2: THE NAME TYPOGRAPHY (Behind portrait, z-10) */}
+      {/* LAYER 2: DISPLAY NAME TYPOGRAPHY (BEHIND PORTRAIT, z-10)          */}
       {/* ================================================================= */}
       <motion.div
-        style={{ opacity: heroOpacity, scale: heroScale, y: contentY }}
+        style={{ opacity: heroOpacity, scale: heroScale, y: textY }}
         className="absolute inset-0 z-10"
       >
         <NameTypography
           name={data.firstName || data.fullName}
-          mouseOffset={mouseOffset}
+          pointerX={pointerX}
+          pointerY={pointerY}
         />
       </motion.div>
 
       {/* ================================================================= */}
-      {/* LAYER 3: FOREGROUND PORTRAIT (Overlapping typography, z-20) */}
+      {/* LAYER 3: FOREGROUND PORTRAIT (OVERLAPPING TYPOGRAPHY, z-20)       */}
       {/* ================================================================= */}
       <motion.div
         style={{ opacity: heroOpacity, scale: heroScale }}
@@ -97,95 +127,105 @@ export const AppleDepthHero: React.FC<AppleDepthHeroProps> = ({ data }) => {
         <ForegroundPortrait
           imageSrc={data.portraitPath}
           altText={data.portraitAlt}
-          mouseOffset={mouseOffset}
+          pointerX={pointerX}
+          pointerY={pointerY}
         />
       </motion.div>
 
       {/* ================================================================= */}
-      {/* LAYER 4: EDITORIAL UI & SUPPORTING METADATA (z-30) */}
+      {/* LAYER 4: EDITORIAL STATUS, TAGLINES & SCROLL CALLOUT (z-30)       */}
       {/* ================================================================= */}
-      {/* Top Editorial Status & Role */}
-      <div className="relative z-30 pt-24 sm:pt-28 px-6 sm:px-12 md:px-16 max-w-7xl mx-auto w-full flex items-center justify-between pointer-events-auto">
+      <div className="relative z-30 pt-24 sm:pt-28 px-6 sm:px-10 md:px-16 max-w-7xl mx-auto w-full flex items-center justify-between gap-4">
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: -14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] backdrop-blur-md"
+          transition={{ duration: 0.72, delay: 0.45, ease: EASE_EDITORIAL }}
+          className="inline-flex items-center gap-2.5 max-w-full px-3.5 py-1.5 rounded-full bg-[#0b0d12]/75 border border-white/[0.10] backdrop-blur-md"
         >
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-xs uppercase tracking-widest font-mono text-slate-300">
+          <span className="relative flex h-2 w-2 flex-shrink-0" aria-hidden="true">
+            <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-55" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
+          </span>
+          <span className="text-[10px] sm:text-[11px] uppercase tracking-widest font-mono text-slate-200 truncate">
             {data.status}
           </span>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: -14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="hidden sm:flex items-center gap-2 text-xs uppercase tracking-widest font-mono text-slate-400"
+          transition={{ duration: 0.72, delay: 0.55, ease: EASE_EDITORIAL }}
+          className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0b0d12]/60 border border-white/[0.08] backdrop-blur-md text-[11px] uppercase tracking-widest font-mono text-slate-300"
         >
-          <Sparkles className="w-3.5 h-3.5 text-accent" />
+          <Shield className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
           <span>{data.role}</span>
         </motion.div>
       </div>
 
-      {/* Side Editorial Taglines (Desktop) */}
-      <div className="relative z-30 px-6 sm:px-12 md:px-16 max-w-7xl mx-auto w-full hidden md:flex items-center justify-between pointer-events-none my-auto">
+      {/* Side Editorial Taglines (Desktop md+) */}
+      <div className="relative z-30 px-6 sm:px-10 md:px-16 max-w-7xl mx-auto w-full hidden md:flex items-center justify-between pointer-events-none my-auto">
         <motion.div
-          initial={{ opacity: 0, x: -30 }}
+          initial={{ opacity: 0, x: -24 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-[220px] text-left"
+          transition={{ duration: 0.85, delay: 0.6, ease: EASE_EDITORIAL }}
+          className="max-w-[230px] text-left pl-3.5 border-l border-accent/40"
         >
-          <span className="text-[11px] font-mono tracking-widest uppercase text-accent block mb-1">
+          <span className="text-[10px] font-mono tracking-ultra uppercase text-accent block mb-1.5">
             Identity
           </span>
-          <p className="text-xs text-slate-300 font-light leading-relaxed">
+          <p className="text-xs text-slate-200/90 font-normal leading-relaxed">
             {data.heroTaglineLeft}
           </p>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, x: 30 }}
+          initial={{ opacity: 0, x: 24 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-[220px] text-right"
+          transition={{ duration: 0.85, delay: 0.65, ease: EASE_EDITORIAL }}
+          className="max-w-[240px] text-right pr-3.5 border-r border-accent-blue/40"
         >
-          <span className="text-[11px] font-mono tracking-widest uppercase text-accent-blue block mb-1">
-            Philosophy
+          <span className="text-[10px] font-mono tracking-ultra uppercase text-accent-blue block mb-1.5">
+            Focus
           </span>
-          <p className="text-xs text-slate-300 font-light leading-relaxed">
+          <p className="text-xs text-slate-200/90 font-normal leading-relaxed">
             {data.heroTaglineRight}
           </p>
         </motion.div>
       </div>
 
-      {/* Bottom Scroll Indicator & Exploration Callout */}
-      <div className="relative z-30 pb-8 sm:pb-10 px-6 max-w-7xl mx-auto w-full flex flex-col items-center pointer-events-auto">
-        <motion.button
-          onClick={scrollToNext}
-          initial={{ opacity: 0, y: 20 }}
+      {/* Bottom Scroll Exploration & Compact Mobile Identity Lockup */}
+      <div className="relative z-30 pb-7 sm:pb-10 px-6 max-w-7xl mx-auto w-full flex flex-col items-center gap-4">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 1.0, ease: [0.16, 1, 0.3, 1] }}
-          whileHover={{ y: -3 }}
-          className="group flex flex-col items-center gap-2 text-slate-400 hover:text-white transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent/40 rounded-lg p-2"
-          aria-label="Scroll to exploration sections"
+          transition={{ duration: 0.72, delay: 0.65, ease: EASE_EDITORIAL }}
+          className="md:hidden text-center max-w-xs px-4 py-2 rounded-xl bg-[#08090b]/75 border border-white/[0.08] backdrop-blur-md"
         >
-          <span className="text-[10px] uppercase font-mono tracking-ultra text-slate-400 group-hover:text-accent transition-colors">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-accent mb-0.5">
+            {data.role}
+          </p>
+          <p className="text-xs text-slate-300 leading-snug">
+            {data.heroTaglineLeft}
+          </p>
+        </motion.div>
+
+        <motion.button
+          type="button"
+          onClick={scrollToNext}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.72, delay: 0.75, ease: EASE_EDITORIAL }}
+          data-cursor="scroll"
+          className="group inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#0b0d12]/75 border border-white/[0.12] backdrop-blur-md text-slate-300 hover:text-white hover:border-accent/50 hover:bg-[#11151e]/90 hover:-translate-y-0.5 active:scale-[0.98] transition-[color,background-color,border-color,transform] duration-[240ms] ease-editorial"
+          aria-label="Scroll to About section"
+        >
+          <span className="text-[10px] uppercase font-mono tracking-ultra text-slate-300 group-hover:text-accent transition-colors duration-200">
             Scroll To Explore
           </span>
-          <div className="w-5 h-9 rounded-full border border-white/20 flex items-start justify-center p-1 group-hover:border-accent/50 transition-colors">
-            <motion.div
-              animate={{ y: [0, 14, 0] }}
-              transition={{
-                duration: 2.0,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              className="w-1.5 h-1.5 rounded-full bg-accent"
-            />
-          </div>
-          <ChevronDown className="w-4 h-4 text-slate-500 group-hover:text-accent transition-colors -mt-1" />
+          <ArrowDown
+            className="w-3.5 h-3.5 text-accent transition-transform duration-200 group-hover:translate-y-0.5"
+            aria-hidden="true"
+          />
         </motion.button>
       </div>
     </section>

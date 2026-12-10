@@ -1,10 +1,12 @@
-
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Download } from "lucide-react";
 import { NavItem } from "@/types/portfolio";
+import { InteractiveButton } from "@/components/ui/InteractiveButton";
+import { EASE_EDITORIAL, SPRING_NAV } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 interface FloatingNavbarProps {
   items: NavItem[];
@@ -21,63 +23,96 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Monitor scroll distance & active sections
+  // Lightweight scroll-threshold detection for elevated glass surface
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-
-      const sections = items.map((item) => item.href.replace("#", ""));
-      const scrollPos = window.scrollY + 200;
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-
-        if (el) {
-          const top = el.offsetTop;
-
-          if (scrollPos >= top) {
-            setActiveSection(sections[i]);
-            break;
-          }
-        }
-      }
+      const next = window.scrollY > 40;
+      setScrolled((prev) => (prev === next ? prev : next));
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
-
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Reliable section tracking via IntersectionObserver (resilient to filter height changes)
+  useEffect(() => {
+    const sectionIds = items.map((item) => item.href.replace("#", ""));
+    const ratios = new Map<string, number>();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          ratios.set(entry.target.id, entry.intersectionRatio);
+        }
+
+        let topSection = "";
+        let maxRatio = 0;
+        sectionIds.forEach((id) => {
+          const r = ratios.get(id) ?? 0;
+          if (r > maxRatio) {
+            maxRatio = r;
+            topSection = id;
+          }
+        });
+
+        if (topSection) {
+          setActiveSection(topSection);
+        }
+      },
+      {
+        rootMargin: "-18% 0px -48% 0px",
+        threshold: [0, 0.1, 0.25, 0.5, 0.75],
+      }
+    );
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
   }, [items]);
 
-  // Close mobile menu when project modal opens
+  // Close mobile menu when project modal opens or Escape is pressed
   useEffect(() => {
     if (hideNavbar) {
       setMobileMenuOpen(false);
     }
   }, [hideNavbar]);
 
-  const scrollToSection = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    href: string
-  ) => {
-    e.preventDefault();
-    setMobileMenuOpen(false);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
 
-    const targetId = href.replace("#", "");
-    const targetEl = document.getElementById(targetId);
+  const scrollToSection = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+      e.preventDefault();
+      setMobileMenuOpen(false);
 
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+      const targetId = href.replace("#", "");
+      const targetEl = document.getElementById(targetId);
 
-  // CV download settings
+      if (targetEl) {
+        const reduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        targetEl.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+      }
+    },
+    []
+  );
+
   const cvPath = "/cvmine.pdf";
   const cvFileName = "Bhashitha-Vimukthi-Pathirana-CV.pdf";
 
   return (
     <>
-      {/* Floating Navbar */}
       <motion.header
         initial={{ opacity: 1, y: 0 }}
         animate={{
@@ -85,42 +120,44 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
           opacity: hideNavbar ? 0 : 1,
         }}
         transition={{
-          duration: 0.45,
-          ease: [0.16, 1, 0.3, 1],
+          duration: 0.36,
+          ease: EASE_EDITORIAL,
         }}
         style={{
-          pointerEvents: hideNavbar ? "none" : "auto",
+          pointerEvents: hideNavbar ? "none" : undefined,
         }}
         className="fixed top-0 inset-x-0 z-40 flex justify-center p-4 sm:p-5 pointer-events-none"
       >
         <motion.nav
-          initial={{ y: -30, opacity: 0 }}
+          initial={{ y: -24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className={`pointer-events-auto flex items-center justify-between gap-4 sm:gap-6 px-4 sm:px-6 py-2.5 rounded-full transition-all duration-300 ${
+          transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
+          className={cn(
+            "pointer-events-auto flex items-center justify-between gap-2.5 lg:gap-4 max-w-[calc(100vw-1.5rem)] px-3 sm:px-4 lg:px-5 py-2 rounded-full",
+            "transition-[background-color,border-color,box-shadow] duration-300 ease-editorial",
             scrolled
-              ? "bg-[#0c0e12]/85 backdrop-blur-xl border border-white/[0.12] shadow-[0_12px_40px_rgba(0,0,0,0.6)]"
-              : "bg-[#0c0e12]/50 backdrop-blur-md border border-white/[0.06]"
-          }`}
-          aria-label="Main Navigation"
+              ? "bg-[#0a0c10]/90 backdrop-blur-xl border border-white/[0.13] shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)]"
+              : "bg-[#0a0c10]/60 backdrop-blur-md border border-white/[0.08]"
+          )}
+          aria-label="Primary"
         >
-          {/* Monogram / Brand mark */}
+          {/* Monogram / Brand Anchor */}
           <a
             href="#hero"
             onClick={(e) => scrollToSection(e, "#hero")}
-            className="flex items-center gap-2 group text-white font-bold tracking-tight focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            data-cursor="action"
+            className="flex items-center gap-2.5 group text-white font-semibold tracking-tight rounded-full pr-1 transition-colors duration-200"
           >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-white/20 to-white/5 border border-white/20 flex items-center justify-center font-mono text-xs text-white group-hover:border-accent group-hover:text-accent transition-colors">
+            <span className="w-8 h-8 rounded-full bg-white/[0.06] border border-white/[0.14] flex items-center justify-center font-mono text-[11px] font-semibold text-white group-hover:border-accent/60 group-hover:text-accent transition-colors duration-200">
               {monogram}
-            </div>
-
-            <span className="hidden sm:inline-block font-mono text-xs uppercase tracking-widest text-slate-300 group-hover:text-white transition-colors">
+            </span>
+            <span className="hidden sm:inline-block md:hidden xl:inline-block font-mono text-[11px] uppercase tracking-widest text-slate-300 group-hover:text-white transition-colors duration-200 whitespace-nowrap">
               Portfolio
             </span>
           </a>
 
-          {/* Desktop Navigation Links */}
-          <div className="hidden md:flex items-center gap-1 sm:gap-1.5">
+          {/* Desktop & Tablet Navigation Links */}
+          <div className="hidden md:flex items-center gap-1">
             {items.map((item) => {
               const sectionId = item.href.replace("#", "");
               const isActive = activeSection === sectionId;
@@ -130,109 +167,136 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
                   key={item.href}
                   href={item.href}
                   onClick={(e) => scrollToSection(e, item.href)}
-                  className={`relative px-3.5 py-1.5 rounded-full text-xs font-mono tracking-widest uppercase transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  data-cursor="action"
+                  aria-current={isActive ? "location" : undefined}
+                  className={cn(
+                    "relative px-2.5 lg:px-3.5 py-1.5 rounded-full text-[11px] font-mono tracking-wider lg:tracking-widest uppercase whitespace-nowrap",
+                    "transition-colors duration-200",
                     isActive
                       ? "text-white font-medium"
-                      : "text-slate-400 hover:text-slate-200"
-                  }`}
+                      : "text-slate-400 hover:text-slate-100"
+                  )}
                 >
                   {isActive && (
-                    <motion.div
+                    <motion.span
                       layoutId="activeNavIndicator"
-                      className="absolute inset-0 bg-white/[0.08] border border-white/10 rounded-full"
-                      transition={{
-                        type: "spring",
-                        stiffness: 380,
-                        damping: 30,
-                      }}
+                      className="absolute inset-0 bg-white/[0.09] border border-white/[0.14] rounded-full"
+                      transition={SPRING_NAV}
                     />
                   )}
-
                   <span className="relative z-10">{item.label}</span>
                 </a>
               );
             })}
           </div>
 
-          {/* Download CV Button */}
+          {/* Right Controls: Download CV (Visible across Tablet md+ and Desktop lg+) + Mobile Drawer Toggle */}
           <div className="flex items-center gap-2">
-            <a
+            <InteractiveButton
               href={cvPath}
               download={cvFileName}
-              className="hidden lg:flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider bg-white/10 hover:bg-accent hover:text-black border border-white/15 text-slate-200 transition-all duration-300 shadow-sm group"
+              variant="secondary"
+              size="pill"
+              cursorMode="action"
+              className="hidden md:inline-flex"
+              aria-label="Download CV"
             >
-              <Download className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
-              <span>Download CV</span>
-            </a>
+              <Download
+                className="w-3.5 h-3.5 text-accent transition-transform duration-200 group-hover:translate-y-0.5"
+                aria-hidden="true"
+              />
+              <span>
+                <span className="hidden lg:inline">Download </span>CV
+              </span>
+            </InteractiveButton>
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-slate-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            <InteractiveButton
+              variant="icon"
+              size="icon"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="md:hidden"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-drawer"
             >
               {mobileMenuOpen ? (
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               ) : (
-                <Menu className="w-4 h-4" />
+                <Menu className="w-4 h-4" aria-hidden="true" />
               )}
-            </button>
+            </InteractiveButton>
           </div>
         </motion.nav>
       </motion.header>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer Menu with Backdrop */}
       <AnimatePresence>
         {mobileMenuOpen && !hideNavbar && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-x-4 top-20 z-40 p-6 rounded-3xl bg-[#0c0e12]/95 backdrop-blur-2xl border border-white/15 shadow-2xl flex flex-col gap-4 md:hidden"
-          >
-            <div className="flex flex-col gap-2">
-              {items.map((item) => {
-                const sectionId = item.href.replace("#", "");
-                const isActive = activeSection === sectionId;
-
-                return (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    onClick={(e) => scrollToSection(e, item.href)}
-                    className={`flex items-center justify-between p-3 rounded-xl font-mono text-sm uppercase tracking-wider transition-colors ${
-                      isActive
-                        ? "bg-white/10 text-white font-semibold border border-white/10"
-                        : "text-slate-400 hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    <span className="text-xs text-accent">
-                      #0{items.indexOf(item) + 1}
-                    </span>
-                  </a>
-                );
-              })}
-            </div>
-
-            {/* Mobile Download CV */}
-            <a
-              href={cvPath}
-              download={cvFileName}
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-accent hover:text-black border border-white/15 text-slate-200 font-mono text-xs uppercase tracking-wider transition-all duration-300"
+              className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm md:hidden"
+              aria-hidden="true"
+            />
+            <motion.nav
+              id="mobile-nav-drawer"
+              aria-label="Mobile"
+              initial={{ opacity: 0, y: -16, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.98 }}
+              transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
+              className="fixed inset-x-4 top-[4.75rem] z-40 p-5 rounded-2xl bg-[#0c0e13]/95 backdrop-blur-2xl border border-white/[0.12] shadow-2xl flex flex-col gap-4 md:hidden"
             >
-              <Download className="w-4 h-4" />
-              <span>Download CV</span>
-            </a>
+              <ul className="flex flex-col gap-1.5">
+                {items.map((item, idx) => {
+                  const sectionId = item.href.replace("#", "");
+                  const isActive = activeSection === sectionId;
 
-            <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs font-mono text-slate-400">
-              <div>{monogram} PORTFOLIO</div>
-              <span className="text-accent">2026</span>
-            </div>
-          </motion.div>
+                  return (
+                    <li key={item.href}>
+                      <a
+                        href={item.href}
+                        onClick={(e) => scrollToSection(e, item.href)}
+                        aria-current={isActive ? "location" : undefined}
+                        className={cn(
+                          "flex items-center justify-between px-3.5 py-3 rounded-xl font-mono text-xs uppercase tracking-widest transition-colors duration-200",
+                          isActive
+                            ? "bg-white/[0.09] text-white font-semibold border border-white/[0.14]"
+                            : "text-slate-400 hover:text-white hover:bg-white/[0.04]"
+                        )}
+                      >
+                        <span>{item.label}</span>
+                        <span className="text-[11px] text-accent">
+                          #{String(idx + 1).padStart(2, "0")}
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <InteractiveButton
+                href={cvPath}
+                download={cvFileName}
+                variant="primary"
+                size="lg"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full"
+              >
+                <Download className="w-4 h-4" aria-hidden="true" />
+                <span>Download CV</span>
+              </InteractiveButton>
+
+              <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <span>{monogram} // PORTFOLIO</span>
+                <span className="text-accent">2026</span>
+              </div>
+            </motion.nav>
+          </>
         )}
       </AnimatePresence>
     </>

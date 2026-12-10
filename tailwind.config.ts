@@ -16,10 +16,10 @@ const config: Config = {
         border: "rgba(255, 255, 255, 0.08)",
         "border-highlight": "rgba(255, 255, 255, 0.18)",
         accent: {
-          DEFAULT: "#5eead4", // subtle icy cyan/teal
-          blue: "#38bdf8",   // icy sky blue
-          violet: "#a78bfa", // subtle violet
-          silver: "#e2e8f0", // platinum silver
+          DEFAULT: "#5eead4",
+          blue: "#38bdf8",
+          violet: "#a78bfa",
+          silver: "#e2e8f0",
         },
         charcoal: {
           900: "#050608",
@@ -31,14 +31,15 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
+          "var(--font-sans)",
           "-apple-system",
           "BlinkMacSystemFont",
-          '"SF Pro Display"',
           '"Segoe UI"',
           "Roboto",
           "sans-serif",
         ],
         mono: [
+          "var(--font-mono)",
           '"SF Mono"',
           "Menlo",
           "Monaco",
@@ -47,30 +48,22 @@ const config: Config = {
         ],
       },
       letterSpacing: {
-        tighter: "-0.05em",
+        tighter: "-0.045em",
         tight: "-0.025em",
-        widest: "0.2em",
-        ultra: "0.3em",
+        widest: "0.18em",
+        ultra: "0.28em",
+      },
+      transitionTimingFunction: {
+        editorial: "cubic-bezier(0.16, 1, 0.3, 1)",
       },
       boxShadow: {
-        "glow-subtle": "0 0 50px -10px rgba(56, 189, 248, 0.12)",
-        "glow-violet": "0 0 50px -10px rgba(167, 139, 250, 0.12)",
-        "glass": "0 8px 32px 0 rgba(0, 0, 0, 0.37)",
+        "glow-subtle": "0 0 40px -12px rgba(56, 189, 248, 0.16)",
+        "glow-accent": "0 0 36px -10px rgba(94, 234, 212, 0.24)",
+        "glow-violet": "0 0 40px -12px rgba(167, 139, 250, 0.16)",
+        glass: "0 12px 36px -8px rgba(0, 0, 0, 0.55)",
       },
       animation: {
-        "float": "float 8s ease-in-out infinite",
         "pulse-slow": "pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-        "shimmer": "shimmer 2.5s linear infinite",
-      },
-      keyframes: {
-        float: {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-12px)" },
-        },
-        shimmer: {
-          "0%": { backgroundPosition: "-200% 0" },
-          "100%": { backgroundPosition: "200% 0" },
-        },
       },
     },
   },
