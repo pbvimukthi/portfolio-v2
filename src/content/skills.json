@@ -1,0 +1,80 @@
+{
+  "headline": "SKILLS & AREAS OF INTEREST",
+  "subheadline": "Skills I've developed so far, alongside the areas I'm continuously exploring and improving.",
+  "categories": [
+    {
+      "id": "programming",
+      "title": "Programming & Development",
+      "subtitle": "Programming fundamentals, software development, and web technologies",
+      "icon": "code",
+      "skills": [
+        { "name": "Python", "highlight": true },
+        { "name": "Java", "highlight": true },
+        { "name": "HTML & CSS" },
+        { "name": "Software Development" },
+        { "name": "Programming Fundamentals" },
+        { "name": "Problem Solving" }
+      ]
+    },
+    {
+      "id": "cybersecurity",
+      "title": "Cybersecurity & Security Foundations",
+      "subtitle": "Building a foundation in cybersecurity through coursework, practical exploration, and continuous learning",
+      "icon": "shield",
+      "skills": [
+        { "name": "Cybersecurity Fundamentals", "highlight": true },
+        { "name": "Information Security Principles", "highlight": true },
+        { "name": "Computer Networking Fundamentals" },
+        { "name": "Linux & Command Line Basics" },
+        { "name": "Ethical Hacking Concepts" },
+        { "name": "Web Security Fundamentals" },
+        { "name": "Threat & Vulnerability Awareness" },
+        { "name": "Python for Security Learning" }
+      ]
+    },
+    {
+      "id": "productivity",
+      "title": "Productivity & Digital Tools",
+      "subtitle": "Digital productivity tools, office applications, and creative software",
+      "icon": "wrench",
+      "skills": [
+        { "name": "Microsoft Office", "highlight": true },
+        { "name": "Canva", "highlight": true },
+        { "name": "Computer Applications" },
+        { "name": "AI Tools" },
+        { "name": "Digital Productivity" }
+      ]
+    },
+    {
+      "id": "soft-skills",
+      "title": "Communication & Teamwork",
+      "subtitle": "Communication, collaboration, coordination, and working with teams",
+      "icon": "users",
+      "skills": [
+        { "name": "Communication", "highlight": true },
+        { "name": "Teamwork", "highlight": true },
+        { "name": "Event Coordination" },
+        { "name": "Leadership" },
+        { "name": "Organization & Planning" },
+        { "name": "Problem Solving" },
+        { "name": "Logistics & Operations" }
+      ]
+    }
+  ],
+  "tickerSkills": [
+    "Cybersecurity",
+    "Python",
+    "Java",
+    "Ethical Hacking Concepts",
+    "Networking Fundamentals",
+    "Linux Fundamentals",
+    "Information Security",
+    "Web Security",
+    "Software Development",
+    "HTML & CSS",
+    "Microsoft Office",
+    "AI Tools",
+    "Problem Solving",
+    "Continuous Learning"
+  ]
+}

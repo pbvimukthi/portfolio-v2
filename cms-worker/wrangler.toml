@@ -1,0 +1,30 @@
+name = "portfolio-bvp-cms"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.1
+
+[vars]
+GITHUB_OWNER = "pbvimukthi"
+GITHUB_REPO = "portfolio-v2"
+GITHUB_BRANCH = "main"
+ALLOWED_ORIGIN = "https://portfolio-bvp.web.app"
+ALLOWED_ORIGINS = "https://portfolio-bvp.web.app,https://portfolio-bvp.firebaseapp.com"
+ALLOW_LOCALHOST = "true"
+
+# Set encrypted secrets via Cloudflare Dashboard or Wrangler CLI (never commit these):
+#   ADMIN_USERNAME
+#   ADMIN_PASSWORD
+#   SESSION_SECRET
+#   GITHUB_TOKEN

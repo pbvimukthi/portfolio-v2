@@ -1,0 +1,67 @@
+{
+  "personal": {
+    "firstName": "Bhashitha",
+    "lastName": "Vimukthi",
+    "fullName": "Bhashitha Vimukthi Pathirana",
+    "monogram": "BVP",
+    "role": "Cybersecurity Undergraduate",
+    "status": "Open to Learning & Opportunities",
+    "location": "Sri Lanka",
+    "email": "personal.bvp616@gmail.com",
+    "portraitPath": "/images/portrait.webp",
+    "portraitAlt": "Bhashitha Vimukthi Pathirana",
+    "heroTaglineLeft": "Student • Tech Enthusiast • Gamer",
+    "heroTaglineRight": "Exploring technology, cybersecurity, and building things along the way",
+    "bioShort": "An undergraduate cybersecurity student passionate about technology, ethical hacking, software development, and continuously learning new things."
+  },
+  "about": {
+    "headline": "CURIOUS BY NATURE. ALWAYS LEARNING.",
+    "statement": "Technology is more than just a tool. It's an opportunity to explore, solve problems, challenge myself, and turn ideas into something meaningful.",
+    "paragraphs": [
+      "I'm Bhashitha Vimukthi Pathirana, an undergraduate pursuing a B.Sc. (Hons) in Cybersecurity at SLTC Research University. I'm particularly interested in cybersecurity, ethical hacking, system security, and software development. I enjoy exploring new technologies, learning how systems work, and developing my technical knowledge through practical experiences.",
+      "Outside academics, I'm someone who enjoys gaming, experimenting with technology, taking part in university activities, and working with people. My experiences in event organizing have helped me develop teamwork, communication, coordination, and leadership skills. I'm always looking for opportunities to learn, grow, and challenge myself."
+    ],
+    "values": [
+      {
+        "title": "Continuous Learning",
+        "description": "Always exploring new technologies, developing technical knowledge, and improving through experience."
+      },
+      {
+        "title": "Teamwork & Collaboration",
+        "description": "Working with others, sharing ideas, supporting teammates, and contributing toward common goals."
+      },
+      {
+        "title": "Curiosity & Problem Solving",
+        "description": "Exploring how things work, approaching challenges with curiosity, and finding practical solutions."
+      }
+    ],
+    "interests": [
+      "Cybersecurity",
+      "Ethical Hacking",
+      "Computer Networking",
+      "System Security",
+      "Software Development",
+      "Technology Exploration",
+      "Gaming",
+      "Event Coordination"
+    ],
+    "quickFacts": [
+      {
+        "label": "Status",
+        "value": "Cybersecurity Undergraduate"
+      },
+      {
+        "label": "Education",
+        "value": "B.Sc. (Hons) in Cybersecurity"
+      },
+      {
+        "label": "University",
+        "value": "SLTC Research University"
+      },
+      {
+        "label": "Location",
+        "value": "Sri Lanka"
+      }
+    ]
+  }
+}

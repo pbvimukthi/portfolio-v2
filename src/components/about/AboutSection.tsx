@@ -117,7 +117,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
               {data.quickFacts.map((fact) => (
                 <div key={fact.label} className="flex flex-col">
-                  <dt className="font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-1">
+                  <dt className="font-mono text-[10px] uppercase tracking-widest text-slate-400 mb-1">
                     {fact.label}
                   </dt>
                   <dd className="text-sm font-medium text-slate-100 leading-snug">

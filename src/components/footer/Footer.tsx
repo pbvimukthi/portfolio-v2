@@ -33,7 +33,7 @@ export const Footer: React.FC<FooterProps> = ({ personal }) => {
         </div>
 
         {/* Center Sign-off */}
-        <p className="text-center text-xs font-mono text-slate-500 hidden md:flex items-center gap-1.5">
+        <p className="text-center text-xs font-mono text-slate-400 hidden md:flex items-center gap-1.5">
           <span>Made with</span>
           <Heart
             className="w-3.5 h-3.5 text-accent inline-block"

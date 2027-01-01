@@ -1,0 +1,34 @@
+{
+  "headline": "LET'S CONNECT",
+  "subheadline": "Have an idea, an opportunity, a project, or simply want to talk about technology? Feel free to reach out.",
+  "invitation": "GET IN TOUCH",
+  "email": "personal.bvp616@gmail.com",
+  "location": "Sri Lanka",
+  "otherInfo": "",
+  "socials": [
+    {
+      "platform": "GitHub",
+      "url": "https://github.com/pbvimukthi",
+      "handle": "@pbvimukthi",
+      "icon": "github"
+    },
+    {
+      "platform": "LinkedIn",
+      "url": "https://www.linkedin.com/in/pbvimukthi/",
+      "handle": "Bhashitha Vimukthi Pathirana",
+      "icon": "linkedin"
+    },
+    {
+      "platform": "Facebook",
+      "url": "https://www.facebook.com/pbvimukthi",
+      "handle": "pbvimukthi",
+      "icon": "facebook"
+    },
+    {
+      "platform": "Instagram",
+      "url": "https://www.instagram.com/bhashitha_vimukthi",
+      "handle": "@bhashitha_vimukthi",
+      "icon": "instagram"
+    }
+  ]
+}

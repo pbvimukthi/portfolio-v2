@@ -217,7 +217,6 @@ export const AppleDepthHero: React.FC<AppleDepthHeroProps> = ({ data }) => {
           transition={{ duration: 0.72, delay: 0.75, ease: EASE_EDITORIAL }}
           data-cursor="scroll"
           className="group inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#0b0d12]/75 border border-white/[0.12] backdrop-blur-md text-slate-300 hover:text-white hover:border-accent/50 hover:bg-[#11151e]/90 hover:-translate-y-0.5 active:scale-[0.98] transition-[color,background-color,border-color,transform] duration-[240ms] ease-editorial"
-          aria-label="Scroll to About section"
         >
           <span className="text-[10px] uppercase font-mono tracking-ultra text-slate-300 group-hover:text-accent transition-colors duration-200">
             Scroll To Explore

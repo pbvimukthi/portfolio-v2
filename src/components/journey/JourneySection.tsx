@@ -2,24 +2,38 @@
 
 import React, { useRef } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { Milestone, BookOpen, Rocket, Award, Compass } from "lucide-react";
-import { PortfolioData } from "@/types/portfolio";
+import {
+  Milestone,
+  BookOpen,
+  Rocket,
+  Award,
+  Compass,
+  Briefcase,
+  ExternalLink,
+} from "lucide-react";
+import { CertificationsContent, PortfolioData } from "@/types/portfolio";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { CertificationsStrip } from "./CertificationsStrip";
 import { EASE_EDITORIAL, REVEAL_VIEWPORT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface JourneySectionProps {
   data: PortfolioData["journey"];
+  certifications?: CertificationsContent;
 }
 
 const CATEGORY_ICONS = {
   education: BookOpen,
+  experience: Briefcase,
   project: Rocket,
   achievement: Award,
   exploration: Compass,
 };
 
-export const JourneySection: React.FC<JourneySectionProps> = ({ data }) => {
+export const JourneySection: React.FC<JourneySectionProps> = ({
+  data,
+  certifications,
+}) => {
   const timelineRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -154,6 +168,26 @@ export const JourneySection: React.FC<JourneySectionProps> = ({ data }) => {
                       {item.description}
                     </p>
 
+                    {item.link && (
+                      <div
+                        className={cn(
+                          "mb-4 flex",
+                          isEven ? "md:justify-start" : "md:justify-end"
+                        )}
+                      >
+                        <a
+                          href={item.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-cursor="external"
+                          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-accent hover:text-white transition-colors"
+                        >
+                          <span>View Supporting Link</span>
+                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        </a>
+                      </div>
+                    )}
+
                     {/* Tags */}
                     {item.tags && item.tags.length > 0 && (
                       <ul
@@ -182,6 +216,8 @@ export const JourneySection: React.FC<JourneySectionProps> = ({ data }) => {
           })}
         </ol>
       </div>
+
+      {certifications && <CertificationsStrip data={certifications} />}
     </section>
   );
 };

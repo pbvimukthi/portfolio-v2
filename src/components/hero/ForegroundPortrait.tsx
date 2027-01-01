@@ -28,13 +28,13 @@ export const ForegroundPortrait: React.FC<ForegroundPortraitProps> = ({
       style={{ x, y }}
       className="absolute inset-x-0 bottom-0 flex justify-center items-end select-none pointer-events-none z-20 overflow-hidden will-change-transform"
     >
+      {/* Visible immediately in SSR HTML for optimal Largest Contentful Paint (LCP) */}
       <motion.div
-        initial={{ opacity: 0, y: 54, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
+        initial={{ y: 18, scale: 0.99 }}
+        animate={{ y: 0, scale: 1 }}
         transition={{
-          duration: 1.1,
+          duration: 0.75,
           ease: EASE_EDITORIAL,
-          delay: 0.35,
         }}
         className="relative flex justify-center items-end max-w-full"
       >
@@ -57,6 +57,7 @@ export const ForegroundPortrait: React.FC<ForegroundPortraitProps> = ({
               alt={altText}
               fill
               priority
+              fetchPriority="high"
               sizes="(max-width: 640px) 86vw, (max-width: 768px) 440px, (max-width: 1024px) 500px, 580px"
               className="object-contain object-bottom drop-shadow-[0_24px_56px_rgba(0,0,0,0.9)] contrast-[1.03]"
               onError={() => setImgError(true)}

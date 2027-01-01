@@ -1,0 +1,45 @@
+{
+  "headline": "EDUCATION",
+  "subheadline": "Academic foundations and university studies.",
+  "items": [
+    {
+      "id": "edu-debarawewa",
+      "institution": "H/ Debarawewa National College",
+      "qualification": "Joined Debarawewa National College",
+      "subtitle": "H/ Debarawewa National College",
+      "description": "Began my academic journey at H/ Debarawewa National College, marking the start of my school education and the foundation for everything that followed.",
+      "startDate": "2015",
+      "endDate": "",
+      "period": "2015",
+      "year": "2015",
+      "tags": ["School", "Debarawewa National College", "Education"],
+      "status": "published"
+    },
+    {
+      "id": "edu-gce-al",
+      "institution": "GCE A/L Examination 2023/24",
+      "qualification": "GCE Advanced Level Examination",
+      "subtitle": "GCE A/L Examination 2023/24",
+      "description": "Successfully completed the GCE Advanced Level Examination, achieving 1 B and 2 C passes.",
+      "startDate": "2023",
+      "endDate": "2024",
+      "period": "2023 / 2024",
+      "year": "2024",
+      "tags": ["GCE A/L", "2023/24", "1 B", "2 C"],
+      "status": "published"
+    },
+    {
+      "id": "edu-sltc",
+      "institution": "SLTC Research University",
+      "qualification": "Joined SLTC Research University",
+      "subtitle": "B.Sc. (Hons) in Cybersecurity",
+      "description": "Started my undergraduate journey at SLTC Research University, pursuing a B.Sc. (Hons) in Cybersecurity and developing my knowledge in technology, information security, and computing.",
+      "startDate": "2025",
+      "endDate": "PRESENT",
+      "period": "2025 – PRESENT",
+      "year": "2025",
+      "tags": ["SLTC", "University", "Cybersecurity", "Undergraduate"],
+      "status": "published"
+    }
+  ]
+}

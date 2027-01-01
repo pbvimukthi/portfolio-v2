@@ -67,7 +67,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
               <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
                 {project.category}
               </span>
-              <span className="font-mono text-[11px] text-slate-500">
+              <span className="font-mono text-[11px] text-slate-400">
                 • {project.year}
               </span>
 
@@ -156,6 +156,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
               src={project.coverImage}
               alt={`${project.title} preview`}
               fill
+              priority={index === 0}
+              fetchPriority={index === 0 ? "high" : undefined}
+              loading={index === 0 ? undefined : "lazy"}
               sizes="(max-width: 1024px) 100vw, 56vw"
               className="object-cover object-center transition-transform duration-700 ease-editorial group-hover:scale-[1.035]"
             />

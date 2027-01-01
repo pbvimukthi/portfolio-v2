@@ -171,6 +171,27 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
               />
             </div>
 
+            {/* Additional Project Gallery Images (if present) */}
+            {active.galleryImages && active.galleryImages.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {active.galleryImages.map((imgUrl, idx) => (
+                  <div
+                    key={`${imgUrl}-${idx}`}
+                    className="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-white/[0.09] bg-charcoal-900"
+                  >
+                    <Image
+                      src={imgUrl}
+                      alt={`${active.title} screenshot ${idx + 1}`}
+                      fill
+                      loading="lazy"
+                      sizes="(max-width: 640px) 95vw, 420px"
+                      className="object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
             {/* Optional Metrics */}
             {active.metrics && active.metrics.length > 0 && (
               <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-white/[0.03] border border-white/[0.08]">

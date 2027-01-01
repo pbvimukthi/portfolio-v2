@@ -1,0 +1,42 @@
+{
+  "headline": "ACHIEVEMENTS & ROLES",
+  "subheadline": "Academic milestones, recognitions, and community leadership.",
+  "items": [
+    {
+      "id": "ach-gce-ol",
+      "title": "GCE Ordinary Level Examination",
+      "subtitle": "GCE O/L Examination 2020/21",
+      "description": "Successfully completed the GCE Ordinary Level Examination, achieving an outstanding result of 9 A passes across all subjects.",
+      "date": "2020 / 2021",
+      "year": "2021",
+      "link": "",
+      "image": "",
+      "tags": ["GCE O/L", "2020/21", "9 A Passes"],
+      "status": "published"
+    },
+    {
+      "id": "ach-seds-member",
+      "title": "Member of SEDS SLTC",
+      "subtitle": "Students for the Exploration and Development of Space – SLTC",
+      "description": "Became a member of SEDS SLTC, joining a university community focused on space science, technology, innovation, collaboration, and student-led activities.",
+      "date": "2025",
+      "year": "2025",
+      "link": "",
+      "image": "",
+      "tags": ["SEDS SLTC", "Membership", "Technology", "2025"],
+      "status": "published"
+    },
+    {
+      "id": "ach-seds-exco",
+      "title": "Assistant Web and Technology Manager",
+      "subtitle": "SEDS SLTC – Executive Committee 2026",
+      "description": "Joined the SEDS SLTC 2026 Executive Committee as Assistant Web and Technology Manager, taking on responsibilities related to the society's website, digital presence, and technology-related activities.",
+      "date": "2026",
+      "year": "2026",
+      "link": "",
+      "image": "",
+      "tags": ["SEDS SLTC", "Executive Committee", "Web & Technology", "2026"],
+      "status": "published"
+    }
+  ]
+}

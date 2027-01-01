@@ -23,13 +23,13 @@ export const NameTypography: React.FC<NameTypographyProps> = ({
       style={{ x, y }}
       className="absolute inset-0 flex items-center justify-center select-none pointer-events-none z-10 overflow-hidden will-change-transform"
     >
+      {/* Keep opacity: 1 on initial SSR render so LCP paints immediately */}
       <motion.div
-        initial={{ opacity: 0, y: 36, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
+        initial={{ y: 12, scale: 0.985 }}
+        animate={{ y: 0, scale: 1 }}
         transition={{
-          duration: 1.0,
+          duration: 0.65,
           ease: EASE_EDITORIAL,
-          delay: 0.15,
         }}
         className="w-full text-center px-3 sm:px-6 -translate-y-4 sm:-translate-y-6"
       >

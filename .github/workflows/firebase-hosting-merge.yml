@@ -31,9 +31,11 @@ jobs:
 
       - name: Build Next.js static export
         run: npm run build
+        env:
+          NEXT_PUBLIC_CMS_API_URL: ${{ vars.NEXT_PUBLIC_CMS_API_URL }}
 
-      - name: Verify static export output
-        run: test -f out/index.html
+      - name: Verify exported routes
+        run: test -f out/index.html && test -f out/projects.html && test -f out/admin.html
 
       - name: Authenticate to Google Cloud (Workload Identity Federation)
         id: auth

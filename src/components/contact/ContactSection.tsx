@@ -14,7 +14,6 @@ import {
   Send,
   ArrowUpRight,
 } from "lucide-react";
-import confetti from "canvas-confetti";
 import { PortfolioData } from "@/types/portfolio";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { InteractiveButton } from "@/components/ui/InteractiveButton";
@@ -74,6 +73,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ data }) => {
       "(prefers-reduced-motion: reduce)"
     ).matches;
     if (!reducedMotion) {
+      const { default: confetti } = await import("canvas-confetti");
       confetti({
         particleCount: 38,
         spread: 56,
@@ -138,6 +138,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ data }) => {
             <p className="text-base sm:text-lg text-slate-400 font-normal max-w-xl leading-relaxed">
               {data.subheadline}
             </p>
+            {data.otherInfo && (
+              <p className="text-sm text-slate-300 font-mono mt-3">
+                {data.otherInfo}
+              </p>
+            )}
           </div>
 
           {/* Direct Email Copy Card */}

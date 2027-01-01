@@ -2,21 +2,36 @@
 node_modules/
 .pnpm-store/
 
-# Next.js
+# Next.js & TypeScript build outputs
 .next/
 out/
 build/
+*.tsbuildinfo
 
-# Firebase Hosting cache
+# Firebase Hosting local cache & debug logs
 .firebase/
+firebase-debug.log
+firebase-debug.*.log
 
-# Environment variables and secrets
+# Cloudflare Worker local dev state & secrets
+.wrangler/
+.dev.vars
+cms-worker/node_modules/
+cms-worker/.wrangler/
+cms-worker/.dev.vars
+
+# Environment variables & private keys (never commit secrets)
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*service-account*.json
 
-# Deployment
+# Deployment & local agent files
 .vercel/
+.agent/
+AGENTS.md
 
 # Debug logs
 npm-debug.log*

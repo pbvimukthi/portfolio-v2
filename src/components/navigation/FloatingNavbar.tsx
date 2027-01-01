@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Download } from "lucide-react";
 import { NavItem } from "@/types/portfolio";
@@ -19,6 +21,9 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
   monogram,
   hideNavbar = false,
 }) => {
+  const pathname = usePathname();
+  const isHomePage = pathname === "/";
+
   const [activeSection, setActiveSection] = useState("hero");
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -35,9 +40,15 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Reliable section tracking via IntersectionObserver (resilient to filter height changes)
+  // Track homepage section anchors only when on "/"
   useEffect(() => {
-    const sectionIds = items.map((item) => item.href.replace("#", ""));
+    if (!isHomePage) return;
+
+    const sectionIds = items
+      .filter((item) => item.href.includes("#"))
+      .map((item) => item.href.split("#")[1])
+      .filter(Boolean);
+
     const ratios = new Map<string, number>();
 
     const observer = new IntersectionObserver(
@@ -72,14 +83,14 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
     });
 
     return () => observer.disconnect();
-  }, [items]);
+  }, [items, isHomePage]);
 
-  // Close mobile menu when project modal opens or Escape is pressed
+  // Close mobile menu when modal opens, route changes, or Escape is pressed
   useEffect(() => {
     if (hideNavbar) {
       setMobileMenuOpen(false);
     }
-  }, [hideNavbar]);
+  }, [hideNavbar, pathname]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -90,23 +101,39 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileMenuOpen]);
 
-  const scrollToSection = useCallback(
+  const handleNavClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-      e.preventDefault();
       setMobileMenuOpen(false);
 
-      const targetId = href.replace("#", "");
-      const targetEl = document.getElementById(targetId);
-
-      if (targetEl) {
-        const reduced = window.matchMedia(
-          "(prefers-reduced-motion: reduce)"
-        ).matches;
-        targetEl.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+      if (isHomePage && href.includes("#")) {
+        const targetId = href.split("#")[1];
+        const targetEl = targetId ? document.getElementById(targetId) : null;
+        if (targetEl) {
+          e.preventDefault();
+          const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches;
+          targetEl.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+          window.history.replaceState(null, "", `/#${targetId}`);
+        }
       }
     },
-    []
+    [isHomePage]
   );
+
+  const isNavItemActive = (href: string): boolean => {
+    if (
+      href === "/#projects" &&
+      (pathname === "/projects" || pathname?.startsWith("/projects/"))
+    ) {
+      return true;
+    }
+    if (isHomePage && href.includes("#")) {
+      const sectionId = href.split("#")[1];
+      return activeSection === sectionId;
+    }
+    return false;
+  };
 
   const cvPath = "/cvmine.pdf";
   const cvFileName = "Bhashitha-Vimukthi-Pathirana-CV.pdf";
@@ -129,9 +156,9 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
         className="fixed top-0 inset-x-0 z-40 flex justify-center p-4 sm:p-5 pointer-events-none"
       >
         <motion.nav
-          initial={{ y: -24, opacity: 0 }}
+          initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
+          transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
           className={cn(
             "pointer-events-auto flex items-center justify-between gap-2.5 lg:gap-4 max-w-[calc(100vw-1.5rem)] px-3 sm:px-4 lg:px-5 py-2 rounded-full",
             "transition-[background-color,border-color,box-shadow] duration-300 ease-editorial",
@@ -142,9 +169,9 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
           aria-label="Primary"
         >
           {/* Monogram / Brand Anchor */}
-          <a
-            href="#hero"
-            onClick={(e) => scrollToSection(e, "#hero")}
+          <Link
+            href="/#hero"
+            onClick={(e) => handleNavClick(e, "/#hero")}
             data-cursor="action"
             className="flex items-center gap-2.5 group text-white font-semibold tracking-tight rounded-full pr-1 transition-colors duration-200"
           >
@@ -154,21 +181,22 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
             <span className="hidden sm:inline-block md:hidden xl:inline-block font-mono text-[11px] uppercase tracking-widest text-slate-300 group-hover:text-white transition-colors duration-200 whitespace-nowrap">
               Portfolio
             </span>
-          </a>
+          </Link>
 
           {/* Desktop & Tablet Navigation Links */}
           <div className="hidden md:flex items-center gap-1">
             {items.map((item) => {
-              const sectionId = item.href.replace("#", "");
-              const isActive = activeSection === sectionId;
+              const isActive = isNavItemActive(item.href);
 
               return (
-                <a
+                <Link
                   key={item.href}
                   href={item.href}
-                  onClick={(e) => scrollToSection(e, item.href)}
+                  onClick={(e) => handleNavClick(e, item.href)}
                   data-cursor="action"
-                  aria-current={isActive ? "location" : undefined}
+                  aria-current={
+                    isActive && isHomePage ? "location" : undefined
+                  }
                   className={cn(
                     "relative px-2.5 lg:px-3.5 py-1.5 rounded-full text-[11px] font-mono tracking-wider lg:tracking-widest uppercase whitespace-nowrap",
                     "transition-colors duration-200",
@@ -185,12 +213,12 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
                     />
                   )}
                   <span className="relative z-10">{item.label}</span>
-                </a>
+                </Link>
               );
             })}
           </div>
 
-          {/* Right Controls: Download CV (Visible across Tablet md+ and Desktop lg+) + Mobile Drawer Toggle */}
+          {/* Right Controls: Download CV + Mobile Drawer Toggle */}
           <div className="flex items-center gap-2">
             <InteractiveButton
               href={cvPath}
@@ -253,15 +281,16 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
             >
               <ul className="flex flex-col gap-1.5">
                 {items.map((item, idx) => {
-                  const sectionId = item.href.replace("#", "");
-                  const isActive = activeSection === sectionId;
+                  const isActive = isNavItemActive(item.href);
 
                   return (
                     <li key={item.href}>
-                      <a
+                      <Link
                         href={item.href}
-                        onClick={(e) => scrollToSection(e, item.href)}
-                        aria-current={isActive ? "location" : undefined}
+                        onClick={(e) => handleNavClick(e, item.href)}
+                        aria-current={
+                          isActive && isHomePage ? "location" : undefined
+                        }
                         className={cn(
                           "flex items-center justify-between px-3.5 py-3 rounded-xl font-mono text-xs uppercase tracking-widest transition-colors duration-200",
                           isActive
@@ -273,7 +302,7 @@ export const FloatingNavbar: React.FC<FloatingNavbarProps> = ({
                         <span className="text-[11px] text-accent">
                           #{String(idx + 1).padStart(2, "0")}
                         </span>
-                      </a>
+                      </Link>
                     </li>
                   );
                 })}

@@ -8,6 +8,11 @@ import {
   Wrench,
   Users,
   Terminal,
+  Cpu,
+  Globe,
+  Lock,
+  Database,
+  Layers,
   Pause,
   Play,
 } from "lucide-react";
@@ -26,10 +31,27 @@ interface SkillsSectionProps {
 
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
   programming: Code2,
+  code: Code2,
   cybersecurity: ShieldCheck,
+  shield: ShieldCheck,
   productivity: Wrench,
+  wrench: Wrench,
   "soft-skills": Users,
+  users: Users,
+  terminal: Terminal,
+  cpu: Cpu,
+  globe: Globe,
+  lock: Lock,
+  database: Database,
+  layers: Layers,
 };
+
+function resolveCategoryIcon(cat: SkillCategory): React.ElementType {
+  if (cat.icon && CATEGORY_ICONS[cat.icon.toLowerCase()]) {
+    return CATEGORY_ICONS[cat.icon.toLowerCase()];
+  }
+  return CATEGORY_ICONS[cat.id] || Terminal;
+}
 
 export const SkillsSection: React.FC<SkillsSectionProps> = ({ data }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -45,7 +67,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ data }) => {
     ...data.categories.map((cat) => ({
       id: cat.id,
       label: cat.title.split("&")[0].trim(),
-      icon: CATEGORY_ICONS[cat.id] || Terminal,
+      icon: resolveCategoryIcon(cat),
     })),
   ];
 
@@ -142,7 +164,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ data }) => {
           )}
         >
           {displayedCategories.map((cat) => {
-            const Icon = CATEGORY_ICONS[cat.id] || Terminal;
+            const Icon = resolveCategoryIcon(cat);
             const countLabel = String(cat.skills.length).padStart(2, "0");
 
             return (
@@ -170,7 +192,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ data }) => {
                       </div>
                     </div>
 
-                    <span className="font-mono text-[11px] text-slate-500 whitespace-nowrap pt-1">
+                    <span className="font-mono text-[11px] text-slate-400 whitespace-nowrap pt-1">
                       {countLabel} AREAS
                     </span>
                   </div>
@@ -183,6 +205,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ data }) => {
                     {cat.skills.map((skill) => (
                       <li
                         key={skill.name}
+                        title={skill.description || undefined}
                         className={cn(
                           "px-3 py-1.5 rounded-lg font-mono text-xs flex items-center gap-2 transition-colors duration-200",
                           skill.highlight
@@ -210,7 +233,7 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({ data }) => {
       {/* Seamless Pure-CSS Horizontal Ticker with WCAG 2.2.2 Pause Control */}
       <div className="mt-14 pt-6 border-t border-white/[0.08]">
         <div className="flex items-center justify-between gap-4 mb-3">
-          <span className="font-mono text-[10px] uppercase tracking-ultra text-slate-500">
+          <span className="font-mono text-[10px] uppercase tracking-ultra text-slate-400">
             Core Focus Stream
           </span>
           <button
