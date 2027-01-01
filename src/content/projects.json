@@ -24,7 +24,10 @@
         "Library management functionality",
         "Practical application of programming fundamentals"
       ],
-      "technologies": ["Python", "Tkinter"],
+      "technologies": [
+        "Python",
+        "Tkinter"
+      ],
       "liveUrl": "",
       "githubUrl": "https://github.com/pbvimukthi/LiMs",
       "metrics": []
@@ -52,7 +55,11 @@
         "Responsive portfolio design",
         "Contact information"
       ],
-      "technologies": ["HTML", "CSS", "JavaScript"],
+      "technologies": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
       "liveUrl": "https://pbvimukthi.github.io/portfolio/",
       "githubUrl": "https://github.com/pbvimukthi/portfolio",
       "metrics": []
@@ -252,6 +259,38 @@
         "Technical Support"
       ],
       "liveUrl": "https://www.ieee.lk/events/593076",
+      "githubUrl": "",
+      "metrics": []
+    },
+    {
+      "slug": "cloudspace-v2",
+      "title": "CloudSpace v2.0",
+      "subtitle": "Team Member - Program & Delivery Team",
+      "category": "Event management",
+      "year": "2026",
+      "featured": false,
+      "order": 9,
+      "status": "published",
+      "projectType": "volunteering",
+      "coverImage": "/images/projects/cloudspace-v2-9zh5.webp",
+      "galleryImages": [],
+      "description": "Served as a member of the Organizing Committee (Program & Logistics Team) for CloudSpace v2.0, a cloud computing and AI initiative organized by the IEEE Computer Society Student Branch Chapter of SLTC. Contributed to the planning, coordination, and execution of the event, supporting program arrangements and logistical operations.",
+      "challenge": "Organizing CloudSpace v2.0, a cloud computing and AI initiative, required effective coordination between teams, careful program planning, and smooth logistical arrangements to ensure the successful execution of the event.",
+      "solution": "Worked as a member of the Program & Logistics Team, contributing to the planning, coordination, and execution of CloudSpace v2.0. Collaborated with the organizing committee to support program arrangements, manage logistical requirements, and help ensure a smooth experience for participants and speakers.",
+      "keyFeatures": [
+        "Program and logistics coordination",
+        "Organizing committee collaboration",
+        "Session scheduling and coordination",
+        "On-site event support",
+        "Event planning and preparation"
+      ],
+      "technologies": [
+        "Event Coordination",
+        "Communication",
+        "Team Work",
+        "Leadership"
+      ],
+      "liveUrl": "https://www.facebook.com/media/set/?vanity=SLTCMedia&set=a.1643887567757922",
       "githubUrl": "",
       "metrics": []
     }
