@@ -8,12 +8,31 @@
       "subtitle": "Programming fundamentals, software development, and web technologies",
       "icon": "code",
       "skills": [
-        { "name": "Python", "highlight": true },
-        { "name": "Java", "highlight": true },
-        { "name": "HTML & CSS" },
-        { "name": "Software Development" },
-        { "name": "Programming Fundamentals" },
-        { "name": "Problem Solving" }
+        {
+          "name": "Python",
+          "highlight": true
+        },
+        {
+          "name": "Java",
+          "highlight": true
+        },
+        {
+          "name": "HTML & CSS"
+        },
+        {
+          "name": "Software Development"
+        },
+        {
+          "name": "Programming Fundamentals"
+        },
+        {
+          "name": "Problem Solving"
+        },
+        {
+          "name": "Reacts",
+          "description": "",
+          "highlight": true
+        }
       ]
     },
     {
@@ -22,14 +41,32 @@
       "subtitle": "Building a foundation in cybersecurity through coursework, practical exploration, and continuous learning",
       "icon": "shield",
       "skills": [
-        { "name": "Cybersecurity Fundamentals", "highlight": true },
-        { "name": "Information Security Principles", "highlight": true },
-        { "name": "Computer Networking Fundamentals" },
-        { "name": "Linux & Command Line Basics" },
-        { "name": "Ethical Hacking Concepts" },
-        { "name": "Web Security Fundamentals" },
-        { "name": "Threat & Vulnerability Awareness" },
-        { "name": "Python for Security Learning" }
+        {
+          "name": "Cybersecurity Fundamentals",
+          "highlight": true
+        },
+        {
+          "name": "Information Security Principles",
+          "highlight": true
+        },
+        {
+          "name": "Computer Networking Fundamentals"
+        },
+        {
+          "name": "Linux & Command Line Basics"
+        },
+        {
+          "name": "Ethical Hacking Concepts"
+        },
+        {
+          "name": "Web Security Fundamentals"
+        },
+        {
+          "name": "Threat & Vulnerability Awareness"
+        },
+        {
+          "name": "Python for Security Learning"
+        }
       ]
     },
     {
@@ -38,11 +75,23 @@
       "subtitle": "Digital productivity tools, office applications, and creative software",
       "icon": "wrench",
       "skills": [
-        { "name": "Microsoft Office", "highlight": true },
-        { "name": "Canva", "highlight": true },
-        { "name": "Computer Applications" },
-        { "name": "AI Tools" },
-        { "name": "Digital Productivity" }
+        {
+          "name": "Microsoft Office",
+          "highlight": true
+        },
+        {
+          "name": "Canva",
+          "highlight": true
+        },
+        {
+          "name": "Computer Applications"
+        },
+        {
+          "name": "AI Tools"
+        },
+        {
+          "name": "Digital Productivity"
+        }
       ]
     },
     {
@@ -51,13 +100,29 @@
       "subtitle": "Communication, collaboration, coordination, and working with teams",
       "icon": "users",
       "skills": [
-        { "name": "Communication", "highlight": true },
-        { "name": "Teamwork", "highlight": true },
-        { "name": "Event Coordination" },
-        { "name": "Leadership" },
-        { "name": "Organization & Planning" },
-        { "name": "Problem Solving" },
-        { "name": "Logistics & Operations" }
+        {
+          "name": "Communication",
+          "highlight": true
+        },
+        {
+          "name": "Teamwork",
+          "highlight": true
+        },
+        {
+          "name": "Event Coordination"
+        },
+        {
+          "name": "Leadership"
+        },
+        {
+          "name": "Organization & Planning"
+        },
+        {
+          "name": "Problem Solving"
+        },
+        {
+          "name": "Logistics & Operations"
+        }
       ]
     }
   ],
